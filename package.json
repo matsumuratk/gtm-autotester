@@ -1,0 +1,26 @@
+{
+  "name": "gtm-project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node scripts/run-gtm-test.js",
+    "mcp:gtm": "node mcp/gtm-mcp.js",
+    "gtm:pull": "node scripts/gtm-pull.js",
+    "gtm:push": "node scripts/gtm-push.js",
+    "gtm:test": "node scripts/run-gtm-test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.3",
+    "dotenv": "^17.2.3",
+    "ecdsa-sig-formatter": "^1.0.11",
+    "extend": "^3.0.2",
+    "googleapis": "^170.1.0",
+    "url-template": "^3.1.1",
+    "zod": "^4.3.6"
+  }
+}

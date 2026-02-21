@@ -1,0 +1,50 @@
+# 環境変数・機密情報
+.env
+.env.*
+!.env.example
+
+# 認証ファイル
+.keyfile/
+keyfile/
+*.key
+*.pem
+
+# 依存関係
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ビルド出力
+dist/
+build/
+*.js.map
+
+# テスト結果 (output_YYYYMMDDHHMMSSフォルダ)
+tests/**/output_*/
+**/case_output.md
+
+# 一時ファイル
+tmp-*
+*.tmp
+*.log
+
+# OS固有
+.DS_Store
+Thumbs.db
+
+# IDE/エディタ
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ツール固有
+.serena/
+.lh/
+.mcp.json
+
+# その他
+*.xlsx
+!**/template.xlsx
