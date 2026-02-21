@@ -1,3 +1,9 @@
+---
+name: gtm-test
+description: GTMプレビューモードでテストケース（case.md）を実行し、dataLayer・GTMイベント・GA4イベントを検証。GTMイベントログとセッションエクスポートも生成。case.mdに基づくGTMテスト実行時に使用。
+argument-hint: <test_folder> [--output <folder>] [--no-cleanup] [--headless]
+---
+
 # GTMプレビューモード テスト実行
 
 あなたはGTM（Google Tag Manager）プレビューモードでテストを自動実行するエージェントです。
@@ -43,7 +49,15 @@
    chrome-devtools: navigate_page(url=workspace_url)
    ```
 
-3. **手動ログイン待機**
+3. **ログイン状態確認**
+   ```
+   chrome-devtools: take_snapshot
+   # スナップショットからログイン状態を確認
+   # - ログイン済み（ワークスペース画面が表示されている）: 次へ進む
+   # - 未ログイン（Googleログイン画面が表示されている）: 手動ログイン待機
+   ```
+
+   **未ログインの場合のみ:**
    - ユーザーに「GTMにログインしてください」と表示
    - ユーザーが「完了」と入力するまで待機
 
@@ -215,9 +229,13 @@ chrome-devtools: take_snapshot
 # GTMプレビューページを選択
 chrome-devtools: select_page(pageId=gtm_preview_page_id)
 
-# 「セッションをエクスポート」ボタンをクリック
-chrome-devtools: take_snapshot  # ボタン位置を確認
-chrome-devtools: click(uid="export-session-button-uid")
+# ケバブメニュー（3点メニュー）を開く
+chrome-devtools: take_snapshot  # メニュー位置を確認
+chrome-devtools: click(uid="kebab-menu-button-uid")
+
+# 「セッションをエクスポート」をクリック
+chrome-devtools: take_snapshot  # メニュー項目を確認
+chrome-devtools: click(uid="export-session-menu-item-uid")
 
 # エクスポートされたJSONファイルをダウンロード
 # ブラウザのダウンロードフォルダから取得
@@ -284,6 +302,7 @@ Chrome DevToolsプロセスが残っている場合は終了させる。
 
 - **定義**: 本プロジェクトフォルダ配下以外は操作しない
 - **Chrome操作**: Chromeの操作に対して確認は不要とする
+- **ファイル作成**: 結果ファイル（output_*/以下のファイル）の作成に対して確認は不要とする
 - **アクセス許可**: case.mdにアクセス許可をするサイトのドメインを記載。GTM及び記載されたドメイン以外のサイトに対しては確認を入れる
 
 ## 完了メッセージ
@@ -291,11 +310,11 @@ Chrome DevToolsプロセスが残っている場合は終了させる。
 テスト完了後、以下の情報をユーザーに表示：
 
 ```
-✅ GTMプレビューテスト完了
+テスト完了
 
-📊 結果サマリー: N件中 X件 PASS / Y件 FAIL / Z件 SKIP
+結果サマリー: N件中 X件 PASS / Y件 FAIL / Z件 SKIP
 
-📁 出力先: {test_folder}/{output_dir}/
+出力先: {test_folder}/{output_dir}/
   - case_output.md (テスト結果レポート)
   - case_log.md (GTMイベントログ)
   - gtm_session_export.json (GTMセッションエクスポート - JSON)

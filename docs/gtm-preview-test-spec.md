@@ -20,11 +20,7 @@ Claude CodeがChrome DevTools MCPツールを使用してブラウザを操作�
    - JavaScript実行によるdataLayer取得
    - スナップショット・スクリーンショット取得
 
-2. **GTM API（参照用）**
-   - GTMコンテナ情報の確認
-   - タグ・トリガー定義の参照
-
-3. **Claude Code**
+2. **Claude Code**
    - テストケースの解釈と実行
    - 結果の比較・判定
    - レポート生成
@@ -33,13 +29,22 @@ Claude CodeがChrome DevTools MCPツールを使用してブラウザを操作�
 
 ```
 /Users/taku/Project/gtm-project/
-├── case.md                          # テストケース定義
-├── case_output.md                   # テスト結果レポート（自動生成）
+├── tests/                           # テストフォルダ（ルート）
+│   ├── sample-ec-1/                 # テストケース1
+│   │   ├── case.md                  # テストケース定義
+│   │   ├── make_case.md             # case.md自動生成用（オプション）
+│   │   └── output_20260221143000/   # 実行結果フォルダ（自動生成）
+│   │       ├── case_output.md       # テスト結果レポート
+│   │       ├── case_log.md          # GTMイベントログ
+│   │       ├── gtm_session_export.json      # GTMセッションエクスポート（JSON）
+│   │       └── gtm_session_export.md        # GTMセッションエクスポート（Markdown）
+│   ├── sample-ec-2/                 # テストケース2
+│   │   └── case.md
+│   └── make_case.example.md         # make_case.mdテンプレート
 ├── docs/
 │   ├── gtm-design.md                # GTM設計書（参照用）
 │   └── gtm-preview-test-spec.md     # 本仕様書
-├── claude.md                        # プロジェクト指示書（テスト実行手順を含む）
-└── .mcp.json                        # MCP設定（chrome-devtools設定済み）
+└── CLAUDE.md                        # プロジェクト指示書（テスト実行手順を含む）
 ```
 
 ## case.md フォーマット仕様
@@ -76,19 +81,33 @@ YAMLフロントマター
 
 ```yaml
 ---
-site_name: sample-bokeboke-ec-web          # サイト名（識別用）
-gtm_container_id: GTM-WBT2XQDS             # GTMコンテナID
-workspace_name: 20260121                   # ワークスペース名またはID
-start_url: https://example.com/            # テスト開始URL
+site_name: sample-bokeboke-ec-web                       # サイト名（識別用）
+gtm_account_id: 6316666414                              # GTMアカウントID（数値）
+gtm_container_id_numeric: 232001216                     # GTMコンテナID（数値形式）
+gtm_container_id: GTM-WBT2XQDS                          # GTMコンテナID（GTM-形式）
+workspace_name: 20260121                                # ワークスペース名
+gtm_workspace_id: 15                                    # ワークスペースID（オプション）
+start_url: https://example.com/                         # テスト開始URL
 ---
 ```
 
 | フィールド | 必須 | 説明 | 例 |
 |-----------|------|------|-----|
 | site_name | ○ | サイト名（レポートに使用） | sample-bokeboke-ec-web |
-| gtm_container_id | ○ | GTMコンテナID | GTM-WBT2XQDS |
-| workspace_name | ○ | ワークスペース名またはID | 20260121, Default Workspace |
+| gtm_account_id | ○ | GTMアカウントID（数値） | 6316666414 |
+| gtm_container_id_numeric | ○ | GTMコンテナID（数値形式） | 232001216 |
+| gtm_container_id | ○ | GTMコンテナID（GTM-形式） | GTM-WBT2XQDS |
+| workspace_name | ○ | ワークスペース名 | 20260121, Default Workspace |
+| gtm_workspace_id | △ | ワークスペースID（直接開く場合に指定） | 15 |
 | start_url | ○ | テスト開始URL | https://example.com/ |
+
+**アカウント情報の取得方法:**
+
+GTM管理画面のURLから必要な情報を取得できます：
+```
+https://tagmanager.google.com/#/container/accounts/6316666414/containers/232001216/workspaces/15
+                                                     ↑アカウントID      ↑コンテナID(数値)        ↑ワークスペースID
+```
 
 ### テストケースセクション
 
@@ -216,10 +235,18 @@ start_url: https://example.com/            # テスト開始URL
    - YAMLフロントマターをパース
    - テストケース一覧を抽出
 
-2. **GTM管理画面を開く**
+2. **GTMワークスペースを開く**
    ```
    mcp__chrome-devtools__new_page()
-   mcp__chrome-devtools__navigate_page(url="https://tagmanager.google.com/")
+
+   # ワークスペースURLを生成
+   # gtm_workspace_id が指定されている場合:
+   workspace_url = f"https://tagmanager.google.com/#/container/accounts/{gtm_account_id}/containers/{gtm_container_id_numeric}/workspaces/{gtm_workspace_id}"
+
+   # gtm_workspace_id が指定されていない場合:
+   workspace_url = f"https://tagmanager.google.com/#/container/accounts/{gtm_account_id}/containers/{gtm_container_id_numeric}/workspaces/"
+
+   mcp__chrome-devtools__navigate_page(url=workspace_url)
    ```
 
 3. **手動ログイン待機**
@@ -228,10 +255,11 @@ start_url: https://example.com/            # テスト開始URL
 
 ### フェーズ2: GTMプレビュー起動
 
-1. **ワークスペース選択**
+1. **ワークスペース選択（gtm_workspace_idが未指定の場合のみ）**
    ```
+   # gtm_workspace_id が未指定の場合、workspace_name からワークスペースを検索
    mcp__chrome-devtools__take_snapshot()
-   # スナップショットからコンテナ/ワークスペースの要素を特定
+   # スナップショットからworkspace_nameに一致するワークスペース要素を特定
    mcp__chrome-devtools__click(uid="workspace-element-uid")
    ```
 
@@ -387,7 +415,47 @@ GET https://www.google-analytics.com/g/collect?v=2&en=page_view&ep.page_title=Ex
 4. 想定値と比較
 5. 比較結果を記録: `{key, expected, actual, result: 'OK'|'NG'}`
 
-#### 6. 結果記録
+#### 6. GTMイベントログの取得
+
+GTMプレビュー画面から発生したイベントの詳細情報を取得し、case_log.mdとして保存します。
+
+```
+# GTMプレビューページを選択
+mcp__chrome-devtools__select_page(pageId=gtm_preview_page_id)
+
+# スナップショットでイベントリストを取得
+snapshot = mcp__chrome-devtools__take_snapshot()
+
+# スナップショットからイベント情報を抽出
+# - イベント名（Summary画面に表示されているイベント）
+# - 発火したタグ（Tags画面に表示されているタグ名とID）
+# - 使用された変数（Variables画面に表示されている変数名と値）
+```
+
+**取得する情報:**
+
+1. **番号**: イベントの発生順序（1, 2, 3, ...）
+2. **イベント名**: GTMで発火したイベント
+   - 例: `gtm.js`, `page_view`, `add_to_cart`, `purchase`
+3. **API呼び出し**: GTMコンテナへのAPIリクエスト情報
+   - 例: `Container Loaded`, `GA4 Event`, `Custom Event`
+4. **配信されたタグ**: 発火したタグのリスト
+   - タグ名とタグIDを含む
+   - 例: `GA4 PVイベント (ID: 19)`, `GA4 - Add to Cart (ID: 22)`
+5. **変数**: イベントで使用された変数名と値
+   - 例: `page_path: /`, `page_title: ホーム`, `gtm.start: 1708512345678`
+
+**GTMプレビュー画面の構造:**
+
+GTMプレビューモードでは以下の情報が表示されます：
+
+- **Summary**: 発生したイベントの一覧
+- **Tags**: 各イベントで発火したタグ（Fired / Not Fired）
+- **Variables**: 各イベントで利用可能な変数と値
+
+これらの情報をスナップショットから抽出します。
+
+#### 7. 結果記録
 
 各テストケースの結果を内部バッファに蓄積：
 
@@ -424,16 +492,107 @@ GET https://www.google-analytics.com/g/collect?v=2&en=page_view&ep.page_title=Ex
 }
 ```
 
+#### 8. GTMセッションのエクスポート
+
+全テストケースの実行が完了した後、GTMプレビュー画面から「セッションをエクスポート」を実行します。
+
+```
+# GTMプレビューページを選択
+mcp__chrome-devtools__select_page(pageId=gtm_preview_page_id)
+
+# 「セッションをエクスポート」ボタンをクリック
+# GTMプレビュー画面右上のメニューから「Export」または「セッションをエクスポート」を選択
+mcp__chrome-devtools__take_snapshot()  # ボタン位置を確認
+mcp__chrome-devtools__click(uid="export-session-button-uid")
+
+# エクスポートされたJSONファイルをダウンロード
+# ブラウザのダウンロードフォルダから取得
+# または、クリップボード経由でJSONデータを取得
+```
+
+**エクスポートしたデータの保存:**
+
+1. **JSON形式で保存**
+   ```
+   Write(
+     file_path: f"{test_folder}/{output_dir}/gtm_session_export.json",
+     content: エクスポートしたJSONデータ
+   )
+   ```
+
+2. **Markdown形式に変換して保存**
+
+   JSONデータを解析し、読みやすいMarkdown形式に変換します：
+
+   ```python
+   # JSONデータをパース
+   session_data = json.loads(exported_json)
+
+   # Markdown形式に変換
+   markdown_content = convert_gtm_session_to_markdown(session_data)
+
+   # ファイルに保存
+   Write(
+     file_path: f"{test_folder}/{output_dir}/gtm_session_export.md",
+     content: markdown_content
+   )
+   ```
+
+**Markdown変換の内容:**
+
+JSONデータから以下の情報を抽出し、整形します：
+
+- **セッション概要**: セッションID、コンテナ情報、エクスポート日時
+- **イベント一覧**: テーブル形式（イベント番号、名前、発生時刻）
+- **発火したタグ**: テーブル形式（タグ名、ID、発火イベント、結果）
+- **変数の値**: カテゴリ別に整理（Built-in、ユーザー定義、DataLayer）
+- **トリガー評価結果**: テーブル形式（トリガー名、評価結果）
+
 ### フェーズ4: 結果出力
 
-全テストケースの実行完了後、`case_output.md`を生成：
+全テストケースの実行完了後、以下のファイルを生成：
 
-```
-Write(
-  file_path: "/Users/taku/Project/gtm-project/case_output.md",
-  content: Markdown形式のレポート
-)
-```
+1. **出力フォルダの作成**
+   ```
+   output_dir = f"output_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+   mkdir(output_dir)
+   ```
+
+2. **レポートの生成**
+   ```
+   # テスト結果レポート
+   Write(
+     file_path: f"{test_folder}/{output_dir}/case_output.md",
+     content: Markdown形式のレポート
+   )
+
+   # GTMイベントログ
+   Write(
+     file_path: f"{test_folder}/{output_dir}/case_log.md",
+     content: Markdown形式のGTMイベントログ
+   )
+
+   # GTMセッションエクスポート（JSON）
+   Write(
+     file_path: f"{test_folder}/{output_dir}/gtm_session_export.json",
+     content: エクスポートしたJSONデータ
+   )
+
+   # GTMセッションエクスポート（Markdown）
+   Write(
+     file_path: f"{test_folder}/{output_dir}/gtm_session_export.md",
+     content: JSON→Markdown変換したデータ
+   )
+   ```
+
+**出力先:**
+- 各テストフォルダ内に `output_yyyymmddhhmmss` フォルダを作成
+- その中に以下4つのファイルを保存：
+  - `case_output.md` - テスト結果レポート
+  - `case_log.md` - GTMイベントログ
+  - `gtm_session_export.json` - GTMセッションエクスポート（JSON形式）
+  - `gtm_session_export.md` - GTMセッションエクスポート（Markdown形式）
+- 実行ごとに新しいフォルダが作成されるため、履歴が残る
 
 ## case_output.md フォーマット
 
@@ -624,13 +783,283 @@ Write(
 手動操作（注文情報入力）待ち中にタイムアウトが発生しました。
 ```
 
+## case_log.md フォーマット
+
+### 基本構造
+
+```markdown
+# GTMイベントログ
+
+- 実行日時: YYYY-MM-DD HH:MM:SS
+- サイト: サイト名
+- GTMコンテナ: コンテナID
+- ワークスペース: ワークスペース名
+
+---
+
+## テストケース N: テストケース名
+
+### 操作手順
+1. 実行した操作1
+2. 実行した操作2
+...
+
+### GTMイベント一覧
+
+| 番号 | イベント名 | API呼び出し | 配信されたタグ | 変数 |
+|-----|----------|-----------|-------------|-----|
+| 1 | gtm.js | Container Loaded | - | gtm.start: 1708512345678 |
+| 2 | page_view | GA4 Event | GA4 PVイベント (ID: 19) | page_path: /, page_title: ホーム |
+| 3 | add_to_cart | GA4 Event | GA4 - Add to Cart (ID: 22) | item_id: SKU001, quantity: 1 |
+
+---
+
+（次のテストケース）
+```
+
+### セクション詳細
+
+#### ヘッダー
+
+```markdown
+# GTMイベントログ
+
+- 実行日時: 2026-02-21 14:35:00
+- サイト: sample-bokeboke-ec-web
+- GTMコンテナ: GTM-WBT2XQDS
+- ワークスペース: 20260121
+```
+
+#### テストケースのイベントログ
+
+```markdown
+## テストケース 1: ページビューイベント確認
+
+### 操作手順
+1. トップページを開く
+2. 待機（3秒）
+
+### GTMイベント一覧
+
+| 番号 | イベント名 | API呼び出し | 配信されたタグ | 変数 |
+|-----|----------|-----------|-------------|-----|
+| 1 | gtm.js | Container Loaded | - | gtm.start: 1708481400000 |
+| 2 | page_view | GA4 Event | GA4 PVイベント (ID: 19) | page_path: /, page_title: ホーム, page_location: https://example.com/ |
+| 3 | collectfp_ready | Custom Event | - | - |
+```
+
+**カラム説明:**
+
+- **番号**: イベントの発生順序（1から始まる連番）
+- **イベント名**: GTMで発火したイベント名（`event` または `_event` の値）
+- **API呼び出し**: GTMコンテナへのリクエスト種別
+  - `Container Loaded`: GTMコンテナ読み込み
+  - `GA4 Event`: GA4タグ発火
+  - `Custom Event`: カスタムイベント
+  - `Page View`: ページビューイベント
+- **配信されたタグ**: 発火したタグの名前とID
+  - 複数のタグが発火した場合はカンマ区切りで表示
+  - タグが発火しなかった場合は `-`
+- **変数**: イベントで使用された主要な変数と値
+  - `key: value` の形式でカンマ区切りで表示
+  - 変数が存在しない場合は `-`
+
+#### 複数タグ発火の例
+
+```markdown
+### GTMイベント一覧
+
+| 番号 | イベント名 | API呼び出し | 配信されたタグ | 変数 |
+|-----|----------|-----------|-------------|-----|
+| 1 | purchase | GA4 Event | GA4 Purchase (ID: 25), Facebook Purchase (ID: 30) | transaction_id: TXN12345, value: 10000, currency: JPY |
+```
+
+#### 変数が多い場合の例
+
+長い変数リストは改行して表示することも可能です：
+
+```markdown
+### GTMイベント一覧
+
+| 番号 | イベント名 | API呼び出し | 配信されたタグ | 変数 |
+|-----|----------|-----------|-------------|-----|
+| 1 | purchase | GA4 Event | GA4 Purchase (ID: 25) | transaction_id: TXN12345<br>value: 10000<br>currency: JPY<br>items: [{item_id: SKU001, ...}] |
+```
+
+## gtm_session_export.md フォーマット
+
+### 基本構造
+
+```markdown
+# GTMセッションエクスポート
+
+## セッション概要
+- セッションID: セッション識別子
+- コンテナID: GTM-XXXXXXX
+- コンテナ名: コンテナ名
+- ワークスペース: ワークスペース名
+- エクスポート日時: YYYY-MM-DD HH:MM:SS
+
+---
+
+## イベント一覧
+
+| # | イベント名 | 発生時刻 | タイプ |
+|---|-----------|---------|--------|
+| 1 | gtm.js | 14:30:00.123 | Container Loaded |
+| 2 | page_view | 14:30:01.456 | Custom Event |
+| 3 | add_to_cart | 14:30:05.789 | Custom Event |
+
+---
+
+## 発火したタグ
+
+| タグ名 | タグID | タイプ | 発火イベント | ステータス | 発火時刻 |
+|-------|-------|--------|------------|---------|---------|
+| GA4 PVイベント | 19 | Google Analytics: GA4 Event | page_view | Success | 14:30:01.500 |
+| GA4 - Add to Cart | 22 | Google Analytics: GA4 Event | add_to_cart | Success | 14:30:05.850 |
+
+---
+
+## 発火しなかったタグ
+
+| タグ名 | タグID | タイプ | 理由 |
+|-------|-------|--------|------|
+| GA4 Purchase | 25 | Google Analytics: GA4 Event | トリガー条件不一致 |
+
+---
+
+## 変数
+
+### Built-in変数
+
+| 変数名 | 値 |
+|-------|-----|
+| Page URL | https://example.com/ |
+| Page Path | / |
+| Page Hostname | example.com |
+| Container ID | GTM-WBT2XQDS |
+
+### ユーザー定義変数
+
+| 変数名 | タイプ | 値 |
+|-------|--------|-----|
+| DLV - Page Title | Data Layer Variable | ホームページ |
+| DLV - Event | Data Layer Variable | page_view |
+| Constant - GA4 Measurement ID | Constant | G-XXXXXXXXX |
+
+### DataLayer変数
+
+```json
+{
+  "_event": "page_view",
+  "page_location": "https://example.com/",
+  "page_path": "/",
+  "page_title": "ホームページ"
+}
+```
+
+---
+
+## トリガー評価結果
+
+| トリガー名 | タイプ | イベント | 評価結果 | 発火したタグ |
+|----------|--------|---------|---------|------------|
+| All Pages | Page View | gtm.dom | True | GA4 PVイベント |
+| Add to Cart Event | Custom Event | add_to_cart | True | GA4 - Add to Cart |
+| Purchase Event | Custom Event | purchase | False | - |
+
+---
+
+## エラー・警告
+
+| 時刻 | タイプ | タグ/変数 | メッセージ |
+|------|--------|----------|-----------|
+| 14:30:01.600 | Warning | GA4 PVイベント | send_to parameter not defined |
+
+（エラーがない場合は「なし」と表示）
+```
+
+### セクション詳細
+
+#### セッション概要
+
+```markdown
+## セッション概要
+- セッションID: preview-abc123def456
+- コンテナID: GTM-WBT2XQDS
+- コンテナ名: sample-bokeboke-ec-web
+- ワークスペース: 20260121
+- エクスポート日時: 2026-02-21 14:45:00
+```
+
+GTMセッションの基本情報を表示します。
+
+#### イベント一覧
+
+発生したすべてのイベントを時系列で表示します。
+
+- **#**: イベント番号（発生順）
+- **イベント名**: GTMイベント名（`event` または `_event`）
+- **発生時刻**: ミリ秒精度のタイムスタンプ
+- **タイプ**: `Container Loaded`, `Custom Event`, `Page View`, `DOM Ready`など
+
+#### 発火したタグ
+
+セッション中に実際に発火したタグの一覧です。
+
+- **タグ名**: GTMで設定されたタグ名
+- **タグID**: タグの内部ID
+- **タイプ**: タグのタイプ（例: `Google Analytics: GA4 Event`, `Custom HTML`）
+- **発火イベント**: どのイベントで発火したか
+- **ステータス**: `Success`, `Failure`, `Paused`
+- **発火時刻**: タグが実行された時刻
+
+#### 発火しなかったタグ
+
+トリガー条件を満たさず発火しなかったタグの一覧です。デバッグに役立ちます。
+
+#### 変数
+
+GTMで使用された変数の値を以下のカテゴリに分けて表示します：
+
+- **Built-in変数**: GTMが自動的に提供する変数（Page URL, Referrer等）
+- **ユーザー定義変数**: ユーザーが作成した変数
+- **DataLayer変数**: dataLayerから取得した値
+
+#### トリガー評価結果
+
+各トリガーの評価結果を表示します。
+
+- **評価結果**: `True`（条件一致）/ `False`（条件不一致）
+- どのタグが発火したかも合わせて表示
+
+#### エラー・警告
+
+セッション中に発生したエラーや警告を表示します。タグの設定ミスや実行時エラーを確認できます。
+
+### gtm_session_export.json との対応
+
+`gtm_session_export.json` はGTMが出力する生のJSONデータで、すべての詳細情報が含まれています。
+`gtm_session_export.md` は、そのJSONデータから重要な情報を抽出し、人間が読みやすい形式に整形したものです。
+
+**用途の使い分け:**
+- **JSON**: プログラムでの解析、詳細なデバッグ、完全なデータ保存
+- **Markdown**: 目視での確認、レポート作成、ドキュメント化
+
 ## 使用方法
 
 ### 1. テストケース定義
 
-1. [case.md](case.md)を開く
-2. YAMLフロントマターを実際のサイト情報に更新
-3. テストケースを追加・編集
+1. テストフォルダを作成（例: `tests/my-test/`）
+2. `case.md` または `make_case.md` を作成
+3. YAMLフロントマターを実際のサイト情報に更新
+4. テストケースを追加・編集
+
+**make_case.mdを使用する場合:**
+- 操作手順のみを記載
+- Claude Codeに「make_case.mdの内容でcase.mdを作成して」と指示
+- 自動的にdataLayerとGA4イベントの想定値を取得してcase.mdを生成
 
 ### 2. テスト実行
 
@@ -642,11 +1071,12 @@ case.mdに従ってGTMプレビューテストを実行してください
 
 ### 3. 結果確認
 
-テスト実行後、`case_output.md`が生成されます。
+テスト実行後、`output_yyyymmddhhmmss/case_output.md` が生成されます。
 
 1. サマリーで全体の成功率を確認
 2. 各テストケースの詳細を確認
 3. FAILがあれば差分を確認し、実装を修正
+4. 履歴として各実行結果フォルダが保存される
 
 ## トラブルシューティング
 
@@ -682,10 +1112,16 @@ case.mdに従ってGTMプレビューテストを実行してください
 ## 参考資料
 
 - [GTM設計書](gtm-design.md) - サイト固有のGTMイベント定義
-- [claude.md](../claude.md) - プロジェクト全体の指示書
+- [CLAUDE.md](../CLAUDE.md) - プロジェクト全体の指示書
+- [make_case.example.md](../tests/make_case.example.md) - make_case.mdテンプレート
 - Chrome DevTools MCP ドキュメント
-- Google Tag Manager API ドキュメント
+- Google Tag Manager プレビューモード
 
 ## 更新履歴
 
 - 2026-02-21: 初版作成
+- 2026-02-21: ファイル構成を更新（テストフォルダごとのcase.md配置）
+- 2026-02-21: 出力フォルダ仕様を更新（output_yyyymmddhhmmss形式）
+- 2026-02-21: make_case.md自動生成機能の説明を追加
+- 2026-02-21: GTMイベントログ（case_log.md）出力機能の仕様を追加
+- 2026-02-21: GTMセッションエクスポート機能の仕様を追加（gtm_session_export.json、gtm_session_export.md）

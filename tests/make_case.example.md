@@ -7,11 +7,29 @@
 
 ---
 site_name: your-site-name                                    # サイト名（識別用）
-gtm_url: https://tagmanager.google.com/#/container/accounts/ACCOUNT_ID/containers/CONTAINER_ID/workspaces/
-gtm_account_id: 1234567890                                   # GTMアカウントID
-gtm_container_id: GTM-XXXXXXX                                # GTMコンテナID
-workspace_name: Default Workspace                             # ワークスペース名
+gtm_account_id: 6316666414                                   # GTMアカウントID（数値）
+gtm_container_id_numeric: 232001216                          # GTMコンテナID（数値形式）
+gtm_container_id: GTM-XXXXXXX                                # GTMコンテナID（GTM-形式）
+workspace_name: Default Workspace                            # ワークスペース名
+gtm_workspace_id: 15                                         # ワークスペースID（オプション: 直接開く場合）
 start_url: https://example.com/                              # テスト開始URL
+---
+
+## アカウント情報の取得方法
+
+GTM管理画面のURLから必要な情報を取得できます：
+
+```
+https://tagmanager.google.com/#/container/accounts/6316666414/containers/232001216/workspaces/15
+                                                     ↑アカウントID      ↑コンテナID(数値)        ↑ワークスペースID
+```
+
+- **gtm_account_id**: アカウントID（数値）
+- **gtm_container_id_numeric**: コンテナID（数値形式）
+- **gtm_container_id**: コンテナID（`GTM-`形式、タグで使用）
+- **workspace_name**: ワークスペース名（検索用）
+- **gtm_workspace_id**: ワークスペースID（オプション: 直接ワークスペースを開く場合に指定）
+
 ---
 
 ## 使用方法
@@ -136,7 +154,7 @@ Claude Codeが以下を自動的に実行します：
 
 make_case.md から自動生成される case.md には以下が含まれます：
 
-1. **YAMLフロントマター**: make_case.md と同じ内容
+1. **YAMLフロントマター**: make_case.md と同じ内容（全フィールドがコピーされます）
 2. **各テストケース**:
    - 操作手順（make_case.md から転記）
    - 手動操作指示（make_case.md から転記）
@@ -150,3 +168,5 @@ make_case.md から自動生成される case.md には以下が含まれます�
 3. **想定値**: すべて実測値から自動生成されます
    - 実装依存の値（商品ID、トランザクションID等）は自動的に「任意」に設定
    - 固定値（通貨、数量等）は実測値をそのまま設定
+
+**注意**: `gtm_workspace_id` を指定すると、ワークスペースを直接開きます。指定しない場合は `workspace_name` からワークスペースを検索します。

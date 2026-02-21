@@ -1,9 +1,10 @@
 ---
 site_name: sample-bokeboke-ec-web
-gtm_url: https://tagmanager.google.com/#/container/accounts/6316666414/containers/232001216/workspaces/
-gtm_account_id: 6316666414
-gtm_container_id: GTM-WBT2XQDS
+gtm_account_id: 6316666414                              # GTMアカウントID（数値）
+gtm_container_id_numeric: 232001216                     # GTMコンテナID（数値形式）
+gtm_container_id: GTM-WBT2XQDS                          # GTMコンテナID（GTM-形式）
 workspace_name: Default Workspace
+# gtm_workspace_id: 15                                  # ワークスペースID（オプション: 直接開く場合にコメント解除）
 start_url: https://sample-bokeboke-ec.evangelize.jp/
 ---
 

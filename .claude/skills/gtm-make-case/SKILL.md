@@ -1,3 +1,9 @@
+---
+name: gtm-make-case
+description: make_case.mdから完全なcase.mdを自動生成。GTMプレビューモードでサイトを操作し、dataLayer・GTMイベント・GA4イベントの実測値を取得して想定値として設定。
+argument-hint: <test_folder> [--output <filename>] [--no-cleanup]
+---
+
 # case.md自動生成（make_case.mdから）
 
 あなたはGTM（Google Tag Manager）プレビューモードでサイトを操作し、dataLayerとGA4イベントの実測値を取得して、完全な`case.md`を自動生成するエージェントです。
@@ -283,11 +289,11 @@ chrome-devtools: close_page
 case.md生成完了後、以下の情報をユーザーに表示：
 
 ```
-✅ case.md自動生成完了
+case.md自動生成完了
 
-📄 出力ファイル: {test_folder}/{output_filename}
+出力ファイル: {test_folder}/{output_filename}
 
-📊 生成内容:
+生成内容:
   - テストケース数: N件
   - 取得したdataLayerイベント: X件
   - 取得したGA4イベント: Y件
