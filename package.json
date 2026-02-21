@@ -4,11 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node scripts/run-gtm-test.js",
-    "mcp:gtm": "node mcp/gtm-mcp.js",
-    "gtm:pull": "node scripts/gtm-pull.js",
-    "gtm:push": "node scripts/gtm-push.js",
-    "gtm:test": "node scripts/run-gtm-test.js"
+    "test": "echo \"No test script available\""
   },
   "keywords": [],
   "author": "",

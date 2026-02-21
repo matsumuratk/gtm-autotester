@@ -1,11 +1,11 @@
-# GTM 設計書 (抽出日時: 2026-01-23)
+# GTM 設計書
 
-対象: Account `6316666414` / Container `GTM-WBT2XQDS` (`sample-bokeboke-ec-web`)  
-基準ワークスペース: `20260121` (workspaceId: 23, desc: ITP対策モジュールリクエスト追加)  
+対象: Account `6316666414` / Container `GTM-WBT2XQDS` (`sample-bokeboke-ec-web`)
+基準ワークスペース: `20260121` (workspaceId: 23, desc: ITP対策モジュールリクエスト追加)
 その他ワークスペース: `Default Workspace` (21), `EC設定` (8) — 本書では 23 を基準に記載。
 
 ## 概要
-- タグ 13 / トリガー 13 / 変数 22（workspace 23 時点、`docs/gtm-state.json` に基づく）
+- タグ 13 / トリガー 13 / 変数 22（workspace 23 時点）
 - 計測軸: GA4 (Measurement ID `G-53JNHDF3MW`) + Nexus UniID 収集 + ITP 対策モジュール
 - 発火方式: dataLayer `_event` を見るカスタムイベントトリガー中心。SPA 遷移は historyChange で補足。
 - 共通設定
@@ -74,8 +74,3 @@
 - Nexus UniID の CNAME (`uniid.<hostname>`) 設定と本番/検証エンドポイントを確認。
 - ITP対策 `/itp-refresh` の本番URL設定を再確認。
 - `bokebokegtm` (id 7) と GA4 Purchase (id 48) の重複/役割を整理。
-
-## 編集と反映手順
-- 現状スナップショット: `docs/gtm-state.json`（`npm run gtm:pull`で更新）
-- 設計書: `docs/gtm-design.md`（本書。人間向けに自由編集可）
-- 反映: `docs/gtm-state.json` を編集 → `npm run gtm:push` で同一ワークスペースへアップサート（削除は行わない）→ 公開は別途 `gtm.publishWorkspace` または UI で実施。

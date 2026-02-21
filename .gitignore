@@ -44,6 +44,7 @@ Thumbs.db
 .serena/
 .lh/
 .mcp.json
+.claude/settings.local.json  # Claude Code個人設定（プロジェクト固有のSkillはコミット対象）
 
 # その他
 *.xlsx
