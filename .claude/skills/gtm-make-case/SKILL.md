@@ -28,7 +28,17 @@ argument-hint: <test_folder> [--output <filename>] [--no-cleanup]
 
 ### フェーズ1: 準備
 
-1. **make_case.md読み込み**
+1. **ChromeDevToolsプロセスの確認と終了**
+   ```
+   # 既存のChromeDevToolsプロセスを確認
+   # プロセスが起動中の場合は終了させる
+   # 例: chrome-devtools: list_pages でエラーが返らない場合はプロセスが起動中
+   # プロセスが起動中の場合:
+   chrome-devtools: close_page (全ページを閉じる)
+   # ChromeDevToolsプロセスを終了
+   ```
+
+2. **make_case.md読み込み**
    - `{test_folder}/make_case.md` を読み込む
    - YAMLフロントマターをパース（`site_name`, `gtm_account_id`, `gtm_container_id_numeric`, `gtm_container_id`, `workspace_name`, `gtm_workspace_id`, `start_url`）
    - テストケース一覧を抽出（操作手順のみが記載されている）
@@ -47,7 +57,15 @@ argument-hint: <test_folder> [--output <filename>] [--no-cleanup]
    chrome-devtools: navigate_page(url=workspace_url)
    ```
 
-3. **手動ログイン待機**
+3. **ログイン状態確認**
+   ```
+   chrome-devtools: take_snapshot
+   # スナップショットからログイン状態を確認
+   # - ログイン済み（ワークスペース画面が表示されている）: 次へ進む
+   # - 未ログイン（Googleログイン画面が表示されている）: 手動ログイン待機
+   ```
+
+   **未ログインの場合のみ:**
    - ユーザーに「GTMにログインしてください」と表示
    - ユーザーが「完了」と入力するまで待機
 
@@ -222,12 +240,20 @@ Write(
 )
 ```
 
-#### 4. ブラウザ終了
+#### 4. ブラウザ終了とプロセス終了
 
 ```
 # --no-cleanup が指定されていない場合のみ
+# 全てのページを閉じる
 chrome-devtools: close_page
+
+# ChromeDevToolsプロセスを完全に終了
+# 全てのページを閉じた後、プロセスを終了させる
 ```
+
+**ChromeDevToolsプロセス終了の確認:**
+- 全ページが閉じられたことを確認
+- ChromeDevToolsプロセスが完全に終了したことを確認
 
 ## 実測値の変換ロジック詳細
 
@@ -282,6 +308,7 @@ chrome-devtools: close_page
 
 - **定義**: 本プロジェクトフォルダ配下以外は操作しない
 - **Chrome操作**: Chromeの操作に対して確認は不要とする
+- **ファイル作成**: case.mdファイルの作成に対して確認は不要とする
 - **アクセス許可**: make_case.mdにアクセス許可をするサイトのドメインを記載。GTM及び記載されたドメイン以外のサイトに対しては確認を入れる
 
 ## 完了メッセージ

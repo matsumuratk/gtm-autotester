@@ -30,7 +30,17 @@ argument-hint: <test_folder> [--output <folder>] [--no-cleanup] [--headless]
 
 ### フェーズ1: 準備
 
-1. **case.md読み込み**
+1. **ChromeDevToolsプロセスの確認と終了**
+   ```
+   # 既存のChromeDevToolsプロセスを確認
+   # プロセスが起動中の場合は終了させる
+   # 例: chrome-devtools: list_pages でエラーが返らない場合はプロセスが起動中
+   # プロセスが起動中の場合:
+   chrome-devtools: close_page (全ページを閉じる)
+   # ChromeDevToolsプロセスを終了
+   ```
+
+2. **case.md読み込み**
    - `{test_folder}/case.md` を読み込む
    - YAMLフロントマターをパース（`site_name`, `gtm_account_id`, `gtm_container_id_numeric`, `gtm_container_id`, `workspace_name`, `gtm_workspace_id`, `start_url`）
    - テストケース一覧を抽出
@@ -279,14 +289,20 @@ Write(file_path: f"{test_folder}/{output_dir}/gtm_session_export.md", ...)
 - その中に4つのファイルを保存
 - 実行ごとに新しいフォルダが作成されるため、履歴が残る
 
-#### 10. ブラウザ終了
+#### 10. ブラウザ終了とプロセス終了
 
 ```
 # --no-cleanup が指定されていない場合のみ
+# 全てのページを閉じる
 chrome-devtools: close_page
+
+# ChromeDevToolsプロセスを完全に終了
+# 全てのページを閉じた後、プロセスを終了させる
 ```
 
-Chrome DevToolsプロセスが残っている場合は終了させる。
+**ChromeDevToolsプロセス終了の確認:**
+- 全ページが閉じられたことを確認
+- ChromeDevToolsプロセスが完全に終了したことを確認
 
 ## エラーハンドリング
 
