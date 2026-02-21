@@ -1,3 +1,9 @@
+---
+noteId: "497ffca00f7911f1b3bba77609eccd16"
+tags: []
+
+---
+
 # GTM 設計書
 
 対象: Account `6316666414` / Container `GTM-WBT2XQDS` (`sample-bokeboke-ec-web`)

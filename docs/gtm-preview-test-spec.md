@@ -28,21 +28,21 @@ Claude CodeがChrome DevTools MCPツールを使用してブラウザを操作�
 ### ファイル構成
 
 ```
-/Users/taku/Project/gtm-project/
+./gtm-autotester/
 ├── tests/                           # テストフォルダ（ルート）
-│   ├── sample-ec-1/                 # テストケース1
+│   ├── example-test/                 # テストケース1
 │   │   ├── case.md                  # テストケース定義
-│   │   ├── make_case.md             # case.md自動生成用（オプション）
+│   │   ├── make_case.md             # 初期case.md自動生成用（オプション）
 │   │   └── output_20260221143000/   # 実行結果フォルダ（自動生成）
 │   │       ├── case_output.md       # テスト結果レポート
 │   │       ├── case_log.md          # GTMイベントログ
 │   │       ├── gtm_session_export.json      # GTMセッションエクスポート（JSON）
 │   │       └── gtm_session_export.md        # GTMセッションエクスポート（Markdown）
-│   ├── sample-ec-2/                 # テストケース2
-│   │   └── case.md
+│   ├── sample-ec/                   # テストケースを追加する
+│   │   └── case.md                  # テストケース定義
+│   │   └── make_case.md             # 初期case.md自動生成用
 │   └── make_case.example.md         # make_case.mdテンプレート
 ├── docs/
-│   ├── gtm-design.md                # GTM設計書（参照用）
 │   └── gtm-preview-test-spec.md     # 本仕様書
 └── CLAUDE.md                        # プロジェクト指示書（テスト実行手順を含む）
 ```

@@ -9,11 +9,6 @@ keyfile/
 *.key
 *.pem
 
-# 依存関係
-node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
 
 # ビルド出力
 dist/
@@ -45,6 +40,8 @@ Thumbs.db
 .lh/
 .mcp.json
 .claude/settings.local.json  # Claude Code個人設定（プロジェクト固有のSkillはコミット対象）
+CLAUDE.md
+./make_case.example.md
 
 # その他
 *.xlsx

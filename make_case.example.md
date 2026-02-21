@@ -1,12 +1,13 @@
 現在のサイトの設定を正としたcase.mdを作成する為のスクリプト
 記載操作手順の内容に従って現在の値を正としたcase.mdを作成する
+
 ---
-site_name: sample-bokeboke-ec-web
-gtm_url: https://tagmanager.google.com/#/container/accounts/6316666414/containers/232001216/workspaces/
-gtm_account_id: 6316666414
-gtm_container_id: GTM-WBT2XQDS
-workspace_name: Default Workspace
-start_url: https://sample-bokeboke-ec.evangelize.jp/
+site_name: [サイト名]
+gtm_url: [最初に開くGTMのURL ex) https://tagmanager.google.com/#/container/accounts/631666xxxx/containers/23200xxxx/workspaces/
+gtm_account_id: [GTM aacount id ex)631666xxxx]
+gtm_container_id: [GTMコンテナID ex)GTM-WBT2Xxxx]
+workspace_name: [Workspace名 ex) Default Workspace]
+start_url: [Preview対象サイトのURL ex) https://sample-bokeboke-ec.evangelize.jp/ ]
 ---
 
 ## テストケース 1: ページビューイベント確認
