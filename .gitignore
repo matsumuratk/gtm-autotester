@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.history
 
 # 認証ファイル
 .keyfile/

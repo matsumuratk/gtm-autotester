@@ -2,6 +2,10 @@
 
 Google Tag Manager（GTM）の設定管理とプレビューモードでの自動テストを行うプロジェクトです。
 
+##
+[!['動画での動作紹介']]('https://www.youtube.com/watch?v=zdsugdV7Ytg')
+
+
 ## 主な機能
 
 1. **GTMプレビューモード自動テスト**
